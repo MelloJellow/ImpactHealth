@@ -1,98 +1,213 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, StyleSheet } from "react-native";
+import { Link } from "expo-router";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function Dashboard() {
+  // Placeholder data (replace with API later)
+  const riskLevel = "Medium";
+  const nutrientSummary = {
+    calories: 1200,
+    protein: 55,
+    iron: 30,
+    vitaminD: 10,
+  };
 
-export default function HomeScreen() {
+  const alerts = [
+    {
+      id: 1,
+      disease: "Dengue",
+      severity: "High",
+      summary: "Increase in local mosquito-borne cases.",
+    },
+    {
+      id: 2,
+      disease: "Influenza",
+      severity: "Medium",
+      summary: "Circulating seasonal flu activity.",
+    },
+  ];
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 60 }}>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      {/* Header */}
+      <Text style={styles.title}>Public Health Dashboard</Text>
+      <Text style={styles.subtitle}>Your community health at a glance</Text>
+
+      {/* Risk Level */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Local Health Risk</Text>
+        <Text style={[styles.riskText, getRiskStyle(riskLevel)]}>
+          {riskLevel}
+        </Text>
+        <Text style={styles.lastUpdated}>Last updated: 12 mins ago</Text>
+      </View>
+
+      {/* Nutrient Overview */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Today's Nutrients</Text>
+
+        <View style={styles.row}>
+          <StatBlock label="Calories" value={`${nutrientSummary.calories}`} />
+          <StatBlock label="Protein" value={`${nutrientSummary.protein}g`} />
+        </View>
+        <View style={styles.row}>
+          <StatBlock label="Iron" value={`${nutrientSummary.iron}mg`} />
+          <StatBlock label="Vitamin D" value={`${nutrientSummary.vitaminD}µg`} />
+        </View>
+
+        <Link href="/nutrients" style={styles.link}>
+          View Full Nutrient Breakdown →
+        </Link>
+      </View>
+
+      {/* Disease Alerts */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Disease Alerts</Text>
+
+        {alerts.map((a) => (
+          <View key={a.id} style={styles.alertCard}>
+            <View style={styles.alertLeft}>
+              <Text style={styles.alertDisease}>{a.disease}</Text>
+              <Text style={styles.alertSummary}>{a.summary}</Text>
+            </View>
+            <Text style={[styles.alertSeverity, getSeverityStyle(a.severity)]}>
+              {a.severity}
+            </Text>
+          </View>
+        ))}
+
+        <Link href="/alerts" style={styles.link}>
+          See All Alerts →
+        </Link>
+      </View>
+
+      {/* Tips */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Health Tips</Text>
+
+        <Text style={styles.tip}>• Stay hydrated — 2–3L/day recommended.</Text>
+        <Text style={styles.tip}>• Use mosquito repellent outdoors.</Text>
+        <Text style={styles.tip}>• Wash hands regularly with soap.</Text>
+
+        <Link href="/tips" style={styles.link}>
+          More Tips →
+        </Link>
+      </View>
+    </ScrollView>
   );
 }
 
+/* COMPONENTS */
+function StatBlock({ label, value }) {
+  return (
+    <View style={styles.statBlock}>
+      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={styles.statValue}>{value}</Text>
+    </View>
+  );
+}
+
+/* STYLE HELPERS */
+function getRiskStyle(level) {
+  if (level === "Low") return { color: "#2ecc71" };
+  if (level === "Medium") return { color: "#f1c40f" };
+  return { color: "#e74c3c" };
+}
+
+function getSeverityStyle(sev) {
+  if (sev === "Low") return { color: "#2ecc71" };
+  if (sev === "Medium") return { color: "#f1c40f" };
+  return { color: "#e74c3c" };
+}
+
+/* STYLES */
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: "#f5f9fa",
+    paddingHorizontal: 16,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  title: {
+    fontSize: 26,
+    fontWeight: "700",
+    marginTop: 20,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  subtitle: {
+    fontSize: 14,
+    color: "#777",
+    marginBottom: 20,
+  },
+  card: {
+    backgroundColor: "#fff",
+    padding: 16,
+    borderRadius: 16,
+    marginBottom: 16,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 2,
+  },
+  cardTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    marginBottom: 12,
+  },
+  riskText: {
+    fontSize: 32,
+    fontWeight: "700",
+  },
+  lastUpdated: {
+    fontSize: 12,
+    color: "#777",
+    marginTop: 4,
+  },
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  statBlock: {
+    width: "48%",
+    backgroundColor: "#f1f7ff",
+    padding: 12,
+    borderRadius: 12,
+  },
+  statLabel: {
+    fontSize: 12,
+    color: "#555",
+  },
+  statValue: {
+    fontSize: 20,
+    fontWeight: "700",
+  },
+  alertCard: {
+    backgroundColor: "#f9fcff",
+    borderRadius: 12,
+    padding: 12,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 10,
+  },
+  alertDisease: {
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  alertSummary: {
+    fontSize: 12,
+    color: "#555",
+    marginTop: 4,
+    width: 180,
+  },
+  alertSeverity: {
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  link: {
+    marginTop: 12,
+    fontWeight: "600",
+    color: "#2980b9",
+  },
+  tip: {
+    fontSize: 14,
+    marginBottom: 6,
   },
 });
